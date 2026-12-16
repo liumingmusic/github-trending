@@ -455,7 +455,15 @@
       "end_date": "2026-12-15",
       "generated_at": "2026-12-13T10:25:36.032703",
       "total_repos": 374
+    },
+    {
+      "id": 58,
+      "title": "第58期",
+      "start_date": "2026-12-16",
+      "end_date": "2026-12-18",
+      "generated_at": "2026-12-16T10:23:32.527253",
+      "total_repos": 354
     }
   ],
-  "latestIssue": 57
+  "latestIssue": 58
 }
