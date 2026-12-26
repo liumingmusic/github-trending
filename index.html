@@ -102,19 +102,45 @@
     }
     .issue-step:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
     .issue-step:disabled { opacity: 0.35; cursor: not-allowed; }
-    .issue-select {
-      appearance: none; -webkit-appearance: none;
-      padding: 9px 28px 9px 12px;
+    .issue-picker { position: relative; }
+    .issue-trigger {
+      display: flex; align-items: center; gap: 8px;
+      height: 36px; padding: 0 12px;
       border: 1px solid var(--border); border-radius: var(--radius-sm);
       background: var(--surface); font-size: 13px; font-weight: 500;
       color: var(--text); cursor: pointer; transition: var(--tr);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L2 4h8z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat; background-position: right 10px center;
+      white-space: nowrap; font-variant-numeric: tabular-nums;
     }
-    .issue-select:hover { border-color: var(--primary); }
-    .issue-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-bg); }
-    .issue-select optgroup { font-weight: 600; color: var(--text-2); }
-    .issue-select option { font-weight: 400; color: var(--text); }
+    .issue-trigger:hover, .issue-picker.open .issue-trigger { border-color: var(--primary); }
+    .issue-picker.open .issue-trigger { box-shadow: 0 0 0 3px var(--primary-bg); }
+    .issue-trigger svg { color: var(--text-muted); transition: transform var(--tr); flex-shrink: 0; }
+    .issue-picker.open .issue-trigger svg { transform: rotate(180deg); color: var(--primary); }
+    .issue-menu {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      width: 232px; max-width: calc(100vw - 32px); max-height: 340px; overflow-y: auto;
+      padding: 6px; z-index: 200;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
+      display: none; -webkit-overflow-scrolling: touch;
+    }
+    [data-theme="dark"] .issue-menu { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
+    .issue-picker.open .issue-menu { display: block; animation: popIn 0.16s ease-out; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+    .issue-group-label {
+      padding: 8px 10px 4px; font-size: 11px; font-weight: 600;
+      color: var(--text-muted); letter-spacing: 0.02em;
+    }
+    .issue-option {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; padding: 8px 10px; border-radius: 8px;
+      font-size: 13px; color: var(--text); text-align: left;
+      transition: background 0.15s; font-variant-numeric: tabular-nums;
+    }
+    .issue-option:hover { background: var(--surface-2); }
+    .issue-option.active { background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+    .issue-opt-id { font-size: 11px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+    .issue-option.active .issue-opt-id { color: var(--primary); }
 
     /* ===== 主题切换按钮 ===== */
     .theme-toggle {
@@ -320,7 +346,9 @@
       .cat-icon { font-size: 20px; }
       .category-section { margin-bottom: 32px; }
       .scroll-top { bottom: 16px; right: 16px; width: 38px; height: 38px; border-radius: 10px; }
-      .issue-select { font-size: 11px; padding: 7px 22px 7px 8px; max-width: 98px; }
+      .issue-trigger { height: 32px; padding: 0 8px; font-size: 11px; gap: 4px; }
+      .issue-menu { width: 220px; max-height: 300px; }
+      .issue-option { font-size: 12px; padding: 8px; }
       .issue-step { width: 26px; height: 32px; }
       .theme-toggle { width: 32px; height: 32px; }
       .site-footer { padding: 20px 0; }
@@ -351,13 +379,18 @@
         </div>
         <div class="issue-nav">
           <button class="issue-step" id="issue-prev" aria-label="上一期" title="上一期">‹</button>
-          <select id="issue-select" class="issue-select" aria-label="选择期数"></select>
+          <div class="issue-picker" id="issue-picker">
+            <button class="issue-trigger" id="issue-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span id="issue-trigger-label">加载中...</span>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="issue-menu" id="issue-menu" role="listbox" aria-label="选择期数"></div>
+          </div>
           <button class="issue-step" id="issue-next" aria-label="下一期" title="下一期">›</button>
           <button class="theme-toggle" id="theme-toggle" aria-label="切换主题" title="切换亮色/暗色">
             <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
           </button>
-          <select id="issue-select" class="issue-select" aria-label="选择期数"></select>
         </div>
       </div>
     </div>
@@ -469,30 +502,49 @@
         });
       }
 
-      // ===== 渲染：期数选择器（按年月分组） =====
+      // ===== 渲染：自定义期数下拉 =====
+      function shortRange(is) {
+        return (is.start_date || "").slice(5).replace("-", "/") + " - " +
+          (is.end_date || "").slice(5).replace("-", "/");
+      }
       function renderIssueSelect() {
-        var sel = document.getElementById("issue-select");
+        var menu = document.getElementById("issue-menu");
         var list = issuesIndex ? issuesIndex.issues : [];
         var html = "";
         var lastMonth = "";
+        var current = null;
         for (var i = 0; i < list.length; i++) {
           var is = list[i];
+          if (is.id === currentIssue) current = is;
           var month = (is.start_date || "").slice(0, 7);
           if (month !== lastMonth) {
-            if (lastMonth) html += "</optgroup>";
             var mp = month.split("-");
-            html += '<optgroup label="' + mp[0] + "年" + parseInt(mp[1], 10) + '月">';
+            html += '<div class="issue-group-label">' + mp[0] + "年" + parseInt(mp[1], 10) + "月</div>";
             lastMonth = month;
           }
-          var sd = (is.start_date || "").slice(5).replace("-", "/");
-          var ed = (is.end_date || "").slice(5).replace("-", "/");
-          html += '<option value="' + is.id + '"' + (is.id === currentIssue ? " selected" : "") +
-            ' title="第' + is.id + "期 · " + formatDate(is.start_date) + " - " + formatDate(is.end_date) + '"' +
-            ">" + sd + " - " + ed + "</option>";
+          var active = is.id === currentIssue;
+          html += '<button type="button" class="issue-option' + (active ? " active" : "") + '"' +
+            ' data-id="' + is.id + '" role="option" aria-selected="' + active + '">' +
+            '<span class="issue-opt-date">' + shortRange(is) + "</span>" +
+            '<span class="issue-opt-id">' + (active ? "✓ " : "") + "第" + is.id + "期</span>" +
+            "</button>";
         }
-        if (lastMonth) html += "</optgroup>";
-        sel.innerHTML = html;
+        menu.innerHTML = html;
+        document.getElementById("issue-trigger-label").textContent = current ? shortRange(current) : "加载中...";
         updateStepButtons();
+      }
+
+      function closeIssueMenu() {
+        document.getElementById("issue-picker").classList.remove("open");
+        document.getElementById("issue-trigger").setAttribute("aria-expanded", "false");
+      }
+      function openIssueMenu() {
+        var picker = document.getElementById("issue-picker");
+        picker.classList.add("open");
+        document.getElementById("issue-trigger").setAttribute("aria-expanded", "true");
+        var menu = document.getElementById("issue-menu");
+        var active = menu.querySelector(".issue-option.active");
+        if (active) menu.scrollTop = Math.max(0, active.offsetTop - 8);
       }
 
       function getIssuePosition() {
@@ -668,9 +720,26 @@
 
       // ===== 初始化 =====
       document.addEventListener("DOMContentLoaded", function () {
-        var sel = document.getElementById("issue-select");
-        sel.addEventListener("change", function () {
-          loadIssue(parseInt(this.value, 10));
+        var picker = document.getElementById("issue-picker");
+        var trigger = document.getElementById("issue-trigger");
+        var menu = document.getElementById("issue-menu");
+        trigger.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (picker.classList.contains("open")) closeIssueMenu();
+          else openIssueMenu();
+        });
+        menu.addEventListener("click", function (e) {
+          var opt = e.target.closest(".issue-option");
+          if (!opt) return;
+          closeIssueMenu();
+          var id = parseInt(opt.getAttribute("data-id"), 10);
+          if (id !== currentIssue) loadIssue(id);
+        });
+        document.addEventListener("click", function (e) {
+          if (!picker.contains(e.target)) closeIssueMenu();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") closeIssueMenu();
         });
         document.getElementById("issue-prev").addEventListener("click", function () {
           var pos = getIssuePosition();
