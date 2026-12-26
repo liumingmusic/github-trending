@@ -11,6 +11,7 @@ SITE_DESCRIPTION = "自动抓取 GitHub 热门仓库，按分类排版展示，�
 
 # ==================== 抓取周期 ====================
 CYCLE_DAYS = 3  # 每三天为一个抓取周期
+MAX_ISSUES = 12  # 最多保留最近 12 期（约 36 天），超出的旧数据自动删除
 REPOS_PER_CATEGORY_MIN = 15  # 每个分类最少展示的仓库数
 REPOS_PER_CATEGORY_MAX = 35  # 每个分类最多展示的仓库数
 

@@ -18,7 +18,7 @@ from datetime import datetime, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from config import SITE_NAME, CYCLE_DAYS, DATA_DIR, CATEGORIES
+from config import SITE_NAME, CYCLE_DAYS, DATA_DIR, CATEGORIES, MAX_ISSUES
 from fetcher import fetch_all_categories
 
 
@@ -58,6 +58,33 @@ def save_issues_index(issues_list):
 
 
 # ==================== 核心逻辑 ====================
+
+def prune_issues(issues_list):
+    """只保留最近 MAX_ISSUES 期，删除超出的旧 JSON 文件与索引项"""
+    if len(issues_list) <= MAX_ISSUES:
+        return issues_list
+    sorted_issues = sorted(issues_list, key=lambda x: x["id"])
+    removed = sorted_issues[:-MAX_ISSUES]
+    kept = sorted_issues[-MAX_ISSUES:]
+    for iss in removed:
+        path = os.path.join(DATA_DIR, f"issue-{iss['id']}.json")
+        if os.path.exists(path):
+            os.remove(path)
+    # 顺带清理索引外残留的旧 issue-N.json，避免仓库无限膨胀
+    kept_ids = {iss["id"] for iss in kept}
+    if os.path.isdir(DATA_DIR):
+        for name in os.listdir(DATA_DIR):
+            if name.startswith("issue-") and name.endswith(".json"):
+                try:
+                    nid = int(name[6:-5])
+                except ValueError:
+                    continue
+                if nid not in kept_ids:
+                    path = os.path.join(DATA_DIR, name)
+                    os.remove(path)
+    print(f"  [OK] 期数上限 {MAX_ISSUES}，已清理 {len(removed)} 期旧数据，保留第 {kept[0]['id']} ~ {kept[-1]['id']} 期")
+    return kept
+
 
 def get_next_issue_id(issues_list):
     """获取下一期的 ID"""
@@ -111,6 +138,7 @@ def fetch_and_save(token=None):
         "generated_at": generated_at,
         "total_repos": total_repos,
     })
+    issues_list = prune_issues(issues_list)
     save_issues_index(issues_list)
 
     print(f"\n{'=' * 50}")
@@ -129,7 +157,13 @@ def main():
     parser = argparse.ArgumentParser(description=f"{SITE_NAME} - 数据抓取脚本")
     parser.add_argument("--token", type=str, default=None, help="GitHub API Token（可选，提高速率限制）")
     parser.add_argument("--env-token", action="store_true", help="从 GITHUB_TOKEN 环境变量读取 Token")
+    parser.add_argument("--prune", action="store_true", help="只清理超出上限的旧期数据，不抓取新数据")
     args = parser.parse_args()
+
+    if args.prune:
+        issues_list = prune_issues(load_issues_index())
+        save_issues_index(issues_list)
+        return
 
     token = args.token
     if args.env_token:
