@@ -1,14 +1,6 @@
 {
   "issues": [
     {
-      "id": 52,
-      "title": "第52期",
-      "start_date": "2026-11-28",
-      "end_date": "2026-11-30",
-      "generated_at": "2026-11-28T05:07:16.461143",
-      "total_repos": 384
-    },
-    {
       "id": 53,
       "title": "第53期",
       "start_date": "2026-12-01",
@@ -95,7 +87,15 @@
       "end_date": "2027-01-02",
       "generated_at": "2026-12-31T03:58:39.687029",
       "total_repos": 385
+    },
+    {
+      "id": 64,
+      "title": "第64期",
+      "start_date": "2027-01-01",
+      "end_date": "2027-01-03",
+      "generated_at": "2027-01-01T04:14:02.656571",
+      "total_repos": 407
     }
   ],
-  "latestIssue": 63
+  "latestIssue": 64
 }
